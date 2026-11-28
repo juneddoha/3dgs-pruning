@@ -1,4 +1,5 @@
 outputs/models/
+outputs/**/*.ssproj
 *.ply
 .venv/
 __pycache__/

@@ -47,6 +47,40 @@ python -B src/pruning.py data/3dgs.ply outputs/random_50_check.ply --method rand
 
 세 방법의 유지 개수와 레코드 너비가 같으므로 같은 유지율에서 파일 크기도 같다. CSV의 `rank_seconds`는 방법별 공유 순위 계산 시간이고, `write_verify_seconds`는 모델별 선택, 저장 및 검증 시간이다.
 
-## 데스크탑 렌더링
+## 최종 실험 환경과 측정 방법
 
-`alignment.runtime.json`에는 3DGS 모델에서 COLMAP 월드로의 변환과 기준 카메라 1개가 있다. 데스크탑에서 원본 로딩과 기준 카메라 적용을 검증한 뒤, 같은 카메라·해상도·렌더러 설정으로 10개 모델의 이미지와 FPS를 수집한다. PSNR은 같은 시점의 원본 렌더링을 기준으로 계산한다. 현재 확인된 결과는 PLY 구조, 유지 개수, 파일 크기, Pruning 실행 시간이다. 렌더링 호환성, PSNR 및 FPS는 데스크탑 검증이 남아 있다.
+| 항목 | 조건 |
+| --- | --- |
+| 장면 및 모델 | Bonsai, 원본 1개와 경량화 모델 9개 |
+| 데스크탑 | AMD Ryzen 5 7500F, NVIDIA RTX 4070 SUPER (12 GB), DDR5 |
+| 렌더러 및 브라우저 | SuperSplat v3.9.2, Chrome |
+| 모니터 주사율 | 180 Hz |
+| 화질 평가 | View01·View02 고정 카메라, 1280×720 PNG |
+| 성능 평가 | View01 고정 카메라, 1278×1171 뷰포트, 모델 한 개씩 로딩 |
+| 성능 표본 | 모델 로딩 후 5초 워밍업, 이후 10초 간격으로 3회 기록 |
+
+- **PSNR**은 각 시점의 `original.png`를 기준으로 전체 8비트 RGB 픽셀의 MSE에서 `10 × log10(255² / MSE)`로 계산한다. 리사이즈와 크롭 없이 평가하며 알파 채널은 제외한다. 평균 PSNR은 두 시점의 dB 값의 산술평균이다. 원본의 자체 비교 값은 `inf`로 기록한다.
+- **FPS, GPU Median, GPU P95**는 각 회차에 기록한 값을 모델별로 산술평균하고 표본 표준편차(`n−1`, `n = 3`)를 계산한다. GPU P95 평균은 회차별 P95 세 값의 산술평균이다.
+- **GPU 처리 시간 감소율**은 `(원본 평균 시간 − 모델 평균 시간) / 원본 평균 시간 × 100`이다. **GPU 시간 기준 속도 향상 배수**는 `원본 평균 시간 / 모델 평균 시간`이다. Median과 P95 각각 같은 통계량끼리 비교한다. 배수는 GPU 프레임 시간의 비율로 해석한다.
+
+## 최종 결과와 한계
+
+- **실측 FPS는 모든 모델과 회차에서 180이었다.** 모니터의 180 Hz와 일치하므로 주사율 상한의 영향을 받은 것으로 해석한다. GPU 중앙값의 3회 평균은 원본 2.49 ms에서 경량화 모델 1.68~2.29 ms로 줄었다. 감소율은 8.03~32.53%, GPU 시간 기준 배수는 1.09~1.48배다. P95의 3회 평균은 원본 2.71 ms에서 1.70~2.40 ms로 줄었고, 감소율은 11.44~37.27%, GPU 시간 기준 배수는 1.13~1.59배다.
+- **Random 25%는 GPU 중앙값과 P95가 가장 짧았다.** 각각 1.68 ms와 1.70 ms를 기록했고, 평균 PSNR은 16.61 dB였다. **Opacity 75%는 평균 PSNR이 가장 높았다.** 39.72 dB에서 GPU 중앙값 2.08 ms를 기록해 원본보다 16.60% 짧았다. Opacity 50%는 29.64 dB, 1.79 ms였다.
+- 같은 유지율에서 세 방법의 Gaussian 개수와 PLY 크기는 같다. 코드는 순위 상위 `floor(N × 유지율)`개의 고정 폭 레코드를 원본 속성 그대로 기록한다. Opacity는 불투명도 기준이고, Importance는 불투명도에 3축 스케일로 계산한 크기 항을 곱한다. Importance 모델의 평균 GPU 중앙값은 세 유지율 모두 Opacity보다 길었다. 더 큰 Gaussian에 가중치를 주는 선택이 화면에서 처리할 픽셀 수에 영향을 줬을 가능성이 있다. 이번 측정은 화면 점유 면적과 GPU 단계별 비용을 따로 집계하지 않아 원인을 분리할 수 없다. [Pruning 구현](src/pruning.py#L43)
+- 두 시점의 평균 PSNR은 세 유지율 모두 Opacity가 가장 높았다. View02의 25% 유지율에서는 Importance가 Opacity보다 1.38 dB 높아, 강한 Pruning에서 시점에 따라 순위가 바뀌었다.
+- 화질은 Bonsai 한 장면의 두 고정 시점과 원본 모델 렌더링을 기준으로 평가했다. 성능 비교는 View01 고정 시점, 지정된 뷰포트 크기, 모델당 세 표본에 한정된다. 두 지표를 함께 그린 그래프에서 PSNR은 두 시점 평균이고 GPU 시간은 View01 측정값이다.
+
+## 결과 파일과 재현
+
+- [FPS 및 GPU 시간 원본 CSV](outputs/fps_results.csv) — 모델 10개, 모델당 3회
+- [View01·View02 PSNR CSV](outputs/view01_view02_psnr.csv)
+- [최종 실험 CSV](outputs/final_results.csv) — 모델별 Pruning·PSNR·FPS·GPU 결과 통합
+- 보고서용 PDF 그래프 — [평균 PSNR](outputs/graphs/final/mean_psnr_by_retention.pdf), [GPU 처리 시간](outputs/graphs/final/gpu_time_by_retention.pdf), [PLY 크기](outputs/graphs/final/ply_size_by_retention.pdf), [PSNR과 GPU 시간 비교](outputs/graphs/final/psnr_gpu_tradeoff.pdf)
+
+NumPy, Pillow, ReportLab이 설치된 환경에서 프로젝트 루트 기준으로 실행한다. 각 명령은 현재 입력을 읽고 출력만 지정한 폴더에 기록한다.
+
+```powershell
+python -B src/evaluate.py --view both --output-dir outputs/psnr_recheck
+python -B src/summarize_experiments.py --output-dir outputs/final_recheck
+```

@@ -1,0 +1,31 @@
+Model,Trial,FPS,GPU_Median_ms,GPU_P95_ms
+Original,1,180,2.49,2.56
+Original,2,180,2.49,2.75
+Original,3,180,2.49,2.82
+Random 25,1,180,1.70,1.70
+Random 25,2,180,1.64,1.70
+Random 25,3,180,1.70,1.70
+Random 50,1,180,1.77,1.84
+Random 50,2,180,1.84,1.84
+Random 50,3,180,1.77,1.77
+Random 75,1,180,1.97,1.97
+Random 75,2,180,1.97,1.97
+Random 75,3,180,1.97,1.97
+Opacity 25,1,180,1.77,1.77
+Opacity 25,2,180,1.77,1.77
+Opacity 25,3,180,1.77,1.77
+Opacity 50,1,180,1.70,1.77
+Opacity 50,2,180,1.77,1.77
+Opacity 50,3,180,1.90,1.97
+Opacity 75,1,180,2.10,2.10
+Opacity 75,2,180,2.03,2.10
+Opacity 75,3,180,2.10,2.10
+Importance 25,1,180,1.84,1.90
+Importance 25,2,180,1.90,1.90
+Importance 25,3,180,1.84,1.90
+Importance 50,1,180,1.97,2.03
+Importance 50,2,180,1.97,2.03
+Importance 50,3,180,1.97,2.03
+Importance 75,1,180,2.29,2.29
+Importance 75,2,180,2.29,2.62
+Importance 75,3,180,2.29,2.29
