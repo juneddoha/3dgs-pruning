@@ -1,5 +1,7 @@
 outputs/models/
 outputs/**/*.ssproj
+/report/
+/*.zip
 *.ply
 .venv/
 __pycache__/
