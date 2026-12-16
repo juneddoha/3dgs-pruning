@@ -2,6 +2,7 @@ outputs/models/
 outputs/**/*.ssproj
 /report/
 /*.zip
+/*_CONTEXT.md
 *.ply
 .venv/
 __pycache__/
