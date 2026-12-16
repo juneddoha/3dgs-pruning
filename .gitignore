@@ -1,9 +1,38 @@
-outputs/models/
-outputs/**/*.ssproj
+# Local data, generated models, and experiment reruns
+*.ply
+*.ssproj
+/data/alignment.runtime.json
+/outputs/models/
+/outputs/repeat/
+/outputs/*_recheck/
+
+# Local copies of figures and coursework deliverables
+/outputs/figures/system_pipeline.png
+/outputs/graphs/**/*.pdf
 /report/
-/*.zip
+*.docx
+*.doc
+*.zip
+*.mp4
+*.webm
+*.mov
+
+# Local project notes and backups
 /*_CONTEXT.md
 /*_context.md
-*.ply
+/.portfolio-local/
+
+# Python, editor, and OS artifacts
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+.env
+.env.*
+!.env.example
