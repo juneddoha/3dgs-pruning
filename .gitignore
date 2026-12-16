@@ -3,6 +3,7 @@ outputs/**/*.ssproj
 /report/
 /*.zip
 /*_CONTEXT.md
+/*_context.md
 *.ply
 .venv/
 __pycache__/
